@@ -180,9 +180,32 @@ def campaigns(rng, prods):
             for i, n in enumerate(names)]
 
 
+def events(rng, prods, n=5000):
+    """app events: every event type carries a different payload shape, like real tracking data"""
+    out, t = [], datetime(2026, 11, 1)
+    for i in range(1, n + 1):
+        t += timedelta(seconds=rng.randint(5, 900))
+        kind = rng.choice(['page_view'] * 5 + ['search'] * 2 + ['add_to_cart'] * 2 + ['checkout'])
+        e = {'event_id': i, 'at': t.strftime('%Y-%m-%dT%H:%M:%SZ'), 'customer_id': rng.randint(1, 1000), 'type': kind}
+        if kind == 'page_view':
+            e['payload'] = {'path': rng.choice(['/', '/sale', '/kitchen', '/garden', '/toys']), 'ms': rng.randint(80, 2400)}
+        elif kind == 'search':
+            e['payload'] = {'query': rng.choice(['duck', 'mug', 'lamp', 'kite', 'knife']), 'results': rng.randint(0, 30)}
+        elif kind == 'add_to_cart':
+            p = rng.choice(prods)
+            e['payload'] = {'product_id': p['product_id'], 'qty': rng.choice([1, 1, 2]), 'price': p['price']}
+        else:
+            e['payload'] = {'items': [rng.choice(prods)['product_id'] for _ in range(rng.randint(1, 4))],
+                            'coupon': rng.choice([None, None, 'DUCK10'])}
+        if rng.random() < 0.05: e['payload']['experiment'] = {'name': 'new_menu', 'variant': rng.choice(['a', 'b'])}
+        out.append(e)
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--scale', type=int, default=1)
+    ap.add_argument('--events', action='store_true', help='also write data/raw/events.json (app tracking events)')
     ap.add_argument('--out', default=os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'data', 'raw'))
     a = ap.parse_args()
     rng = random.Random(SEED)
@@ -216,6 +239,10 @@ def main():
     latin1_stores(a.out)
     xlsx(os.path.join(a.out, 'campaigns.xlsx'), 'Campaigns', ['campaign', 'product_id', 'starts_on', 'budget_eur'],
          campaigns(rng3, prods))
+    if a.events:
+        with open(os.path.join(a.out, 'events.json'), 'w') as f:
+            for e in events(random.Random(SEED + 3), prods): f.write(json.dumps(e) + '\n')
+        print(f'wrote 5000 app events to {a.out}')
     print(f'wrote {len(custs)} customers, {len(prods)} products, {len(ords)} orders, '
           f'{len(revs)} reviews, {len(sts)} stores, 3 monthly exports, 1 spreadsheet to {a.out}')
 
