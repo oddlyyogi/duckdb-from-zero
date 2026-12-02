@@ -1,8 +1,15 @@
-local.env
-*.env
-.env*
-data/
+# generated: rerun generator/generate.py --events, then python build.py
+**/data/raw/
+**/data/bench/
+**/lake/
+**/export/
+**/profile.json
 *.duckdb
 *.duckdb.wal
 .venv/
 __pycache__/
+.DS_Store
+# never commit secrets
+local.env
+*.env
+.env*

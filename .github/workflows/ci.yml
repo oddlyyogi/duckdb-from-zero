@@ -1,0 +1,28 @@
+name: ci
+on:
+  push:
+  pull_request:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install DuckDB
+        run: pip install -r requirements.txt
+      - name: Generate the shopduck data
+        run: python generator/generate.py --events
+      - name: Build shopduck.duckdb
+        run: python build.py
+      - name: Check the build
+        run: |
+          python - <<'PY'
+          import duckdb
+          con = duckdb.connect("shopduck.duckdb", read_only=True)
+          for t in ("products", "customers", "orders", "reviews", "events"):
+              n = con.sql(f"SELECT count(*) FROM {t}").fetchall()[0][0]
+              print(f"{t:<10} {n}")
+              assert n > 0, t
+          PY
