@@ -1,0 +1,14 @@
+# databases are build output: rebuild them with python build.py
+*.duckdb
+*.duckdb.wal
+*.ducklake*
+# generated data: rerun the generator and the build
+data/raw/
+lake/
+lake_files/
+export/
+# local tools and secrets
+.venv/
+__pycache__/
+.pytest_cache/
+.env

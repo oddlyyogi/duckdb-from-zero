@@ -1,0 +1,4 @@
+{"type":"FeatureCollection","features":[
+	{"type":"Feature","geometry":{"type":"Point","coordinates":[2.33528,48.83928]},"properties":{"store_id":13,"name":"Shopduck Paris 1"}},
+	{"type":"Feature","geometry":{"type":"Point","coordinates":[2.31594,48.86798]},"properties":{"store_id":14,"name":"Shopduck Paris 2"}}
+]}

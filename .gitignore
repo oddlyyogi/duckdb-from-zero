@@ -3,6 +3,10 @@
 **/data/bench/
 **/lake/
 **/export/
+**/lake_files/
+*.sqlite
+*.ducklake*
+.pytest_cache/
 **/profile.json
 *.duckdb
 *.duckdb.wal
